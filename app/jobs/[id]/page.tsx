@@ -1,12 +1,16 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { ApiError, TERMINAL, type JobDetail, type JobResult } from "@/lib/types";
+import { saveArtifact } from "@/lib/download";
+import { ApiError, type ArtifactSummary, TERMINAL, type JobDetail, type JobResult } from "@/lib/types";
 
 export default function JobPage() {
-  const { id } = useParams<{ id: string }>(), { client, user, mode } = useApp();
+  const { id } = useParams<{ id: string }>(), { client, user } = useApp();
   const [job, setJob] = useState<JobDetail | null>(null), [res, setRes] = useState<JobResult | null>(null);
+  const downloadController = useRef<AbortController | null>(null);
+  useEffect(() => () => downloadController.current?.abort(), [user, id]);
+  const [downloading, setDownloading] = useState<string | null>(null);
   const [artifactText, setArtifactText] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null), [note, setNote] = useState<string | null>(null);
 
@@ -43,10 +47,28 @@ export default function JobPage() {
     catch (e) { setNote(e instanceof ApiError ? e.detail : "Could not retrieve artifact."); }
   };
 
+  const downloadArtifact = async (artifact: ArtifactSummary) => {
+    const controller = new AbortController();
+    downloadController.current = controller;
+    setDownloading(artifact.artifact_id);
+    try {
+      const blob = await client.getArtifact(user, artifact.artifact_id, controller.signal);
+      if (controller.signal.aborted) return;
+      saveArtifact(blob, artifact);
+      setNote(null);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setNote(e instanceof ApiError
+        ? e.status === 410 ? "This artifact has expired. The job status has not changed."
+        : e.status === 404 ? "Artifact not found for this identity."
+        : `Could not download artifact: ${e.detail} (HTTP ${e.status})`
+        : "Could not download artifact. Check your connection and try again.");
+    } finally { if (!controller.signal.aborted) setDownloading(null); }
+  };
+
   return (
     <div className="space-y-4" aria-live="polite"><h1 className="text-2xl font-semibold">Job Details</h1>
       <p className="font-mono text-sm break-all">{id}</p>
-      {mode === "mock" && <p className="rounded bg-purple-100 p-2 text-sm text-purple-900">MOCK data — not real execution.</p>}
       {err && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">{err}</p>}
       {note && <p className="rounded border bg-white p-3">{note}</p>}
       {!job && !err && <p>Loading job…</p>}
@@ -59,17 +81,18 @@ export default function JobPage() {
         <dt>Attempts</dt><dd>{job.attempt_count}</dd>
         <dt>Error code</dt><dd>{job.error_code ?? "none"}</dd></dl>}
       {job && !TERMINAL.includes(job.status) && <button onClick={cancel} className="rounded border border-red-700 px-4 py-2 text-red-800 hover:bg-red-50">Request cancellation</button>}
-      {res && <section className="rounded border border-emerald-300 bg-emerald-50 p-4"><h2 className="font-semibold">Result</h2>{typeof res.result === "number" ? <p className="text-3xl font-bold" data-testid="result">{res.result}</p> : <div>
+      {res && <section className="rounded border border-emerald-300 bg-emerald-50 p-4"><h2 className="font-semibold">Result</h2>{typeof res.result === "number" ? <p className="text-3xl font-bold" data-testid="result">{res.result}</p> : res.result?.model_type === "linear_regression" ? <div>
           <p>Trained model: y = {res.result.slope} * x + {res.result.intercept}</p>
           <p>Training samples: {res.result.samples} | Training MSE: {res.result.training_mse}</p>
           <p className="text-sm">Training-set error only; no held-out evaluation was performed.</p>
-          <pre className="mt-3 overflow-auto text-sm">{JSON.stringify(res.result, null, 2)}</pre></div>}
+          <pre className="mt-3 overflow-auto text-sm">{JSON.stringify(res.result, null, 2)}</pre></div> : <pre className="mt-3 overflow-auto text-sm">{JSON.stringify(res, null, 2)}</pre>}
         <a className="mt-3 inline-block underline" download={`greentokens-${id}.json`} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(res, null, 2))}`}>Download result JSON</a></section>}
       {job && <section className="space-y-3 rounded border bg-white p-4"><h2 className="font-semibold">Data flow & artifacts</h2>
-        <p className="text-sm">Input &rarr; API validation &rarr; MySQL job &rarr; Ray CPU worker &rarr; S3 output and logs &rarr; this page.</p>
+        <p className="text-sm">Input &rarr; API validation &rarr; job execution on a Ray worker or provider computer &rarr; stored artifacts &rarr; this page.</p>
         <p className="text-sm">The API checks your organization before returning artifacts. Expiry blocks access; it does not guarantee deletion from storage.</p>
         {job.artifacts.length === 0 ? <p>No output artifacts yet.</p> : <ul className="space-y-2">{job.artifacts.map(a => <li key={a.artifact_id} className="text-sm">
-          <button className="underline" onClick={() => readArtifact(a.artifact_id)}>View {a.kind}</button> | {a.size_bytes} bytes | expires {new Date(a.expires_at).toLocaleString()}
+          <button className="underline disabled:opacity-50" disabled={downloading !== null} onClick={() => downloadArtifact(a)}>{downloading === a.artifact_id ? "Downloading…" : `Download ${a.kind}`}</button>
+          {a.kind !== "model" && <> · <button className="underline" onClick={() => readArtifact(a.artifact_id)}>View {a.kind}</button></>} | {a.size_bytes} bytes | expires {new Date(a.expires_at).toLocaleString()}
           <p className="break-all font-mono text-xs">SHA-256: {a.sha256}</p></li>)}</ul>}
         {artifactText !== null && <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded bg-neutral-100 p-3 text-xs">{artifactText}</pre>}
       </section>}

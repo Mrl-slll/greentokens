@@ -20,7 +20,7 @@ Verify the API:
 Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-Use [the local SDK quickstart](developer-quickstart.md) for a real sum/regression submission. The website defaults to mock mode; select Live and the same development identity to inspect real jobs.
+Use [the local SDK quickstart](developer-quickstart.md) for a real sum/regression submission. The website uses the live backend; select the same development identity to inspect real jobs.
 
 ## Addresses
 

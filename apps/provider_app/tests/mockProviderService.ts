@@ -1,7 +1,7 @@
 // MOCK ONLY. Nothing here contacts GreenTokens or runs work on this computer.
-// The UI labels every value that comes from this service as "Demo".
-import { ProviderError, type ProviderService, type StartContext } from "./ProviderService";
-import type { Activity, ActivityItem, Credentials, Preferences } from "../types/provider";
+// Test fixture only; never imported by application code.
+import { ProviderError, type ProviderService, type StartContext } from "../src/services/ProviderService";
+import type { Activity, ActivityItem, Credentials, Preferences } from "../src/types/provider";
 
 export interface MockOptions {
   failSignIn: boolean;
@@ -52,7 +52,6 @@ export function createMockProviderService({ delayMs = 700, now = () => Date.now(
   }
 
   return {
-    mode: "mock",
     options,
     signIn: authenticate,
     signUp: authenticate,

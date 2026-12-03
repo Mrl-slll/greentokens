@@ -1,8 +1,7 @@
 import { createElement } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { createMockProviderService } from "../src/services/mockProviderService";
 import { createLiveProviderService } from "../src/services/liveProviderService";
 import { isTraining, normalizeUsage } from "../src/services/usage";
 import * as usageModule from "../src/services/usage";
@@ -90,10 +89,4 @@ it("stops reading usage when the Activity screen is closed", async () => {
   });
   // Home keeps one reader (the 'using X%' line) but Activity's second reader must be gone.
   expect(spy.mock.calls.length).toBeLessThanOrEqual(3);
-});
-
-it("keeps the demo version clearly labelled, with no live numbers", async () => {
-  render(createElement(App, { service: createMockProviderService({ delayMs: 0 }), detectHardware: hardware([]) }));
-  expect(screen.getByText(/Demo version/)).toBeTruthy();
-  await waitFor(() => expect(usageModule.readLiveUsage).toBeDefined());
 });

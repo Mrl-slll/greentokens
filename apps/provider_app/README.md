@@ -35,7 +35,7 @@ The native bridge narrows available actions; it does not turn approved subproces
 | `src/hooks/useProvider.tsx` | Connection/setup state and lifecycle |
 | `src/services/providerAuth.ts` | Signup/login/logout and in-memory session |
 | `src/services/liveProviderService.ts` | Calls Tauri worker commands and maps state |
-| `src/services/mockProviderService.ts` | Simulated browser-preview behavior |
+| `tests/mockProviderService.ts` | Test fixture; excluded from the application |
 | `src/services/hardware.ts`, `usage.ts` | Hardware/usage adapters |
 | `src-tauri/src/main.rs` | Registers allowed native commands and stops worker on window destruction |
 | `src-tauri/src/agent.rs` | Private runtime, argument validation, worker process handling |
@@ -91,7 +91,7 @@ npm.cmd run typecheck
 npm.cmd run build
 ```
 
-The browser preview is simulated; use made-up credentials. Native development additionally needs Rust and platform build tools:
+The browser page explains that the installed desktop app is required; it does not simulate accounts, jobs, or activity. Native development additionally needs Rust and platform build tools:
 
 ```powershell
 npm.cmd run tauri dev
@@ -102,6 +102,6 @@ A full distributable also needs bundled resources and platform configuration sup
 
 ## Verification and extension
 
-Use `tests/` for frontend flows and `src-tauri/agent/test_gt_agent.py` for worker behavior. Then test a real installed app on a second computer: login, heartbeat, one approved job, pause/stop, network interruption and sign-out. Browser tests cannot validate native packaging or remote connectivity.
+Use `tests/` for frontend flows and `src-tauri/agent/test_gt_agent.py` for worker behavior. Then test a real installed app on a second computer: login, heartbeat, one approved job, pause/stop, network interruption and sign-out. UI tests cannot validate native packaging or remote connectivity.
 
-For a new workload, coordinate backend schemas/package mapping and Python dependencies. For a new UI capability, coordinate service interface, mock and live adapters, native command if needed, and lifecycle tests. Do not expose arbitrary shell commands through IPC.
+For a new workload, coordinate backend schemas/package mapping and Python dependencies. For a new UI capability, coordinate service interface, live adapter, native command if needed, and lifecycle tests. Do not expose arbitrary shell commands through IPC.

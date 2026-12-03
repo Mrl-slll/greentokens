@@ -45,3 +45,16 @@ it("accepts the browser host when Next.js normalizes the internal URL", async ()
   }), ctx(["v1", "jobs"]));
   expect(response.status).toBe(202);
 });
+
+it("streams provider model bytes through the customer proxy without text conversion", async () => {
+  const bytes = new Uint8Array([0, 255, 128, 10, 13, 1]);
+  const fetch = vi.fn().mockResolvedValue(new Response(bytes, { headers: { "Content-Type": "application/octet-stream" } }));
+  vi.stubGlobal("fetch", fetch);
+  const id = "0b0c0d0e-1111-2222-3333-444455556666";
+  const response = await GET(new Request(`http://127.0.0.1:3000/api/core/v1/artifacts/${id}`, {
+    headers: { "X-Dev-User": "alice" },
+  }), ctx(["v1", "artifacts", id]));
+  expect(response.headers.get("content-type")).toBe("application/octet-stream");
+  expect(new Uint8Array(await response.arrayBuffer())).toEqual(bytes);
+  expect(fetch).toHaveBeenCalledWith(`http://127.0.0.1:8000/v1/artifacts/${id}`, expect.objectContaining({ headers: { "X-Dev-User": "alice" } }));
+});

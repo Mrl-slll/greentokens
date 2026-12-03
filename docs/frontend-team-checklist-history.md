@@ -36,7 +36,7 @@ Public accounts, GPU workloads, payments, provider agents, and installer softwar
 
 ### P0 — Repository and setup
 
-- [x] **Core:** Add the backend source, `AGENTS.md`, `docs/applications-handoff.md` and local setup documentation to the shared repository. Exclude credentials, `.env`, `.venv`, storage volumes and private datasets.
+- [x] **Core:** Add the backend source, `AGENTS.md`, the original applications handoff (since retired) and local setup documentation to the shared repository. Exclude credentials, `.env`, `.venv`, storage volumes and private datasets.
 - [x] **Core:** Document the backend API contract and command for starting the local stack.
 - [ ] **A + B:** Confirm the Next.js, React, TypeScript and styling choices; review newly installed dependencies and the reported npm audit findings under `AGENTS.md`.
 - [x] **A:** Initialize `apps/customer_dashboard/` with Next.js 16.4.6, TypeScript, ESLint, Tailwind CSS and the App Router. Local lint, production build and development-server startup passed on 14 November 2026.
@@ -217,7 +217,7 @@ The customer MVP is ready for review when both input modes run successfully agai
 ## Backend implementation and handoff references
 
 - [Local development and API instructions](local-development.md)
-- [Frontend teammate handoff](applications-handoff.md)
+- [Current web app guide](../app/README.md) (replaces the retired handoff)
 - [Architecture](architecture.md) and [security boundaries](security-boundaries.md)
 - [Recorded Milestones 2-3 validation](validation-milestones-2-3.md)
 - [Original environment and Ray smoke-test setup](core-setup-history.md)

@@ -62,7 +62,7 @@ it("Create account never does nothing: problems show a message, and any password
   const { createElement } = await import("react");
   const { cleanup, fireEvent, render, screen } = await import("@testing-library/react");
   const { default: App } = await import("../src/App");
-  const { createMockProviderService } = await import("../src/services/mockProviderService");
+  const { createMockProviderService } = await import("./mockProviderService");
   localStorage.clear();
   const detect = async () => ({ status: "ok" as const, hardware: { cpuModel: "x", cores: 4, threads: 8, ramGb: 8, gpus: [], os: "Windows", hostname: "PC" } });
   render(createElement(App, { service: createMockProviderService({ delayMs: 0 }), detectHardware: detect }));

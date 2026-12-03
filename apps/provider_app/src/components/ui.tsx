@@ -14,16 +14,8 @@ export function Card({ title, badge, children, className = "" }: { title?: strin
   );
 }
 
-export function DemoBadge({ label = "Demo" }: { label?: string }) {
-  return <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">{label}</span>;
-}
-
 export function RealBadge({ label }: { label: string }) {
   return <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">{label}</span>;
-}
-
-export function NotEnforced() {
-  return <span className="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">Not enforced yet</span>;
 }
 
 type Tone = "neutral" | "good" | "warn" | "bad";

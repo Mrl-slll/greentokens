@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { createMockProviderService } from "../src/services/mockProviderService";
+import { createMockProviderService } from "./mockProviderService";
 import type { HardwareDetector } from "../src/services/hardware";
 import type { HardwareResult } from "../src/types/provider";
 
@@ -68,7 +68,7 @@ it("opens disconnected after a restart while keeping consent and preferences but
   renderApp();
   await signIn();
   fireEvent.click(screen.getByRole("radio", { name: /Maximum/ }));
-  await screen.findByText(/Limits aren't enforced yet/);
+  await screen.findByText(/Memory limits aren't enforced yet/);
   connect();
   agree();
   await screen.findByRole("heading", { name: "Connected" });
@@ -101,7 +101,7 @@ it("never shows invented earnings", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Activity" }));
   expect(await screen.findByText("Unavailable")).toBeTruthy();
   expect(screen.getByText(/not offered during the pilot/)).toBeTruthy();
-  expect(screen.getByText(/No jobs yet/)).toBeTruthy();
+  expect(screen.getByText(/Job history arrives/)).toBeTruthy();
 });
 
 it("reset disconnects, signs out and clears consent, and asks again next time", async () => {
@@ -203,4 +203,10 @@ it("does not start the worker if the owner disconnects while setup is running", 
   await act(async () => finish());
   expect(start).not.toHaveBeenCalled();
   expect(screen.getByRole("heading", { name: "Not connected" })).toBeTruthy();
+});
+
+it("requires the installed app instead of falling back to simulated jobs", () => {
+  render(createElement(App));
+  expect(screen.getByRole("heading", { name: "Open GreenTokens Provider on your computer" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Connect" })).toBeNull();
 });

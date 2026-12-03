@@ -30,15 +30,14 @@ export function currentLevel(p: Preferences, ramGb: number | null): Level | null
 }
 
 export function HomeScreen() {
-  const { participation, start, pause, controlError, preferences, savePreferences, hardware, activity, consent, setConsent, service, account, preparing } = useProvider();
-  const live = service.mode === "live";
+  const { participation, start, pause, controlError, preferences, savePreferences, hardware, activity, consent, setConsent, account, preparing } = useProvider();
   const [asking, setAsking] = useState(false);
   const ramGb = hardware?.status === "ok" ? hardware.hardware.ramGb : null;
   const label = LABEL[participation];
   const connected = participation === "active";
   const busy = participation === "starting" || participation === "pausing";
   const level = currentLevel(preferences, ramGb);
-  const { usage } = useLiveUsage(live && connected);
+  const { usage } = useLiveUsage(connected);
 
   // Session timer, like a VPN client.
   const [since, setSince] = useState<number | null>(null);
@@ -67,7 +66,7 @@ export function HomeScreen() {
         <p className="text-slate-600">{label.detail}</p>
         {connected && since !== null && <p className="mt-1 font-mono text-sm text-slate-500">{formatDuration((Date.now() - since) / 1000)}</p>}
         {connected && activity?.currentJob && <p className="mt-1 text-sm text-slate-600">Working on: {activity.currentJob.name}</p>}
-        {live && connected && usage && !usage.warmingUp && <p className="mt-1 text-sm text-slate-600">GreenTokens is using {usage.greentokensCpuPercent}% of this computer right now.</p>}
+        {connected && usage && !usage.warmingUp && <p className="mt-1 text-sm text-slate-600">GreenTokens is using {usage.greentokensCpuPercent}% of this computer right now.</p>}
         {preparing && <p className="mt-1 text-sm font-medium text-emerald-800">Setting up this computer… The first time downloads the training packages (several GB on GPU computers) and can take 10-20 minutes. Keep the app open.</p>}
         {connected && activity?.workerState === "reconnecting" && <p className="mt-1 text-sm font-medium text-amber-800">Connection lost. Reconnecting by itself…</p>}
         {connected && activity?.workerState === "error" && <p className="mt-1 text-sm font-medium text-red-800">{activity.workerError}</p>}
@@ -83,7 +82,6 @@ export function HomeScreen() {
             <li>model training libraries (Transformers, Datasets)</li>
           </ul>
           <p className="mt-2 text-sm text-slate-600">While connected, GreenTokens sends this computer <strong>approved</strong> training jobs. That uses processor, graphics card and power, and can make the computer slower. You can disconnect any time; closing the app disconnects. Nothing else on your computer is changed.</p>
-          {!live && <p className="mt-2 text-xs text-slate-500">Demo version: nothing actually runs on your computer.</p>}
           <div className="mt-4 flex gap-2">
             <Button variant="primary" onClick={() => { setConsent(true); setAsking(false); void start({ consented: true }); }}>Yes, set up &amp; connect</Button>
             <Button onClick={() => setAsking(false)}>Not now</Button>
@@ -110,13 +108,11 @@ export function HomeScreen() {
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-slate-500">{level ? "" : `Custom: ${preferences.cpuPercent}% CPU · ${formatGb(preferences.ramGb)}. `}{live ? "The processor share applies when you connect. Memory limits aren't enforced yet." : "Limits aren't enforced yet in this demo."}</p>
+        <p className="mt-2 text-xs text-slate-500">{level ? "" : `Custom: ${preferences.cpuPercent}% CPU · ${formatGb(preferences.ramGb)}. `}The processor share applies when you connect. Memory limits aren't enforced yet.</p>
       </section>
 
       <div className="grid w-full grid-cols-2 gap-2 text-left">
-        {live
-          ? <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Right now</p><p className="text-lg font-semibold">{activity?.workerState === "working" ? "Training a job" : connected ? "Waiting for work" : "Not connected"}</p></div>
-          : <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Jobs done</p><p className="text-lg font-semibold">{activity?.completedCount ?? 0}</p></div>}
+        <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Right now</p><p className="text-lg font-semibold">{activity?.workerState === "working" ? "Training a job" : connected ? "Waiting for work" : "Not connected"}</p></div>
         <div className="rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-500">Time shared</p><p className="text-lg font-semibold">{formatDuration(activity?.totalSeconds ?? 0)}</p></div>
       </div>
     </div>

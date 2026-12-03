@@ -8,7 +8,7 @@ import { DEV_USERS, type DevUser } from "@/lib/types";
 const NAV = [["/", "Get started"], ["/docs", "Guides"], ["/train", "Train AI model"], ["/pipelines", "Pipelines & data"], ["/jobs/new", "Connection test"], ["/jobs", "Jobs"], ["/settings", "Settings"]] as const;
 
 export function Shell({ children }: { children: ReactNode }) {
-  const path = usePathname(), { user, setUser, mode } = useApp();
+  const path = usePathname(), { user, setUser } = useApp();
   if (path === "/demo") return <>{children}</>;
   return (
     <div className="min-h-screen bg-neutral-50 text-neutral-900 md:flex">
@@ -25,13 +25,12 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="flex-1">
         <div role="status" className="bg-amber-100 px-4 py-2 text-sm text-amber-900">Local development — identity stub. Not real authentication.</div>
         <header className="flex flex-wrap items-center justify-end gap-3 border-b border-neutral-200 bg-white px-4 py-2 text-sm">
-          <span className={`rounded px-2 py-1 font-semibold ${mode === "mock" ? "bg-purple-100 text-purple-900" : "bg-emerald-100 text-emerald-900"}`}>
-            {mode === "mock" ? "MOCK DATA — not real execution" : "LIVE — local backend"}</span>
+          <span className="rounded bg-emerald-100 px-2 py-1 font-semibold text-emerald-900">LIVE — local backend</span>
           <label className="flex items-center gap-2">Development identity
             <select value={user} onChange={(e) => setUser(e.target.value as DevUser)} className="rounded border border-neutral-300 px-2 py-1">
               {DEV_USERS.map((u) => <option key={u}>{u}</option>)}</select></label>
         </header>
-        <main className="mx-auto max-w-4xl p-4 md:p-8" key={`${user}:${mode}:${path}` /* clear stale job data when identity, mode, or route changes */}>{children}</main>
+        <main className="mx-auto max-w-4xl p-4 md:p-8" key={`${user}:${path}` /* clear stale job data when identity or route changes */}>{children}</main>
       </div>
     </div>
   );

@@ -20,8 +20,7 @@ shutdown, credentials, and limitations;
 [architecture](architecture.md) and
 [security boundaries](security-boundaries.md) describe the implementation.
 
-Frontend teammates: start with the [applications handoff](applications-handoff.md),
-including its first-day checklist and verified API contract.
+For current frontend behavior, start with the [web app guide](../app/README.md); the original applications handoff has been retired.
 
 The remaining sections preserve the original Milestone 0–1 setup and validation.
 

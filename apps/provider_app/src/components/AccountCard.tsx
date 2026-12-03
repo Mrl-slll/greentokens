@@ -3,7 +3,7 @@ import { useProvider } from "../hooks/useProvider";
 import { Button } from "./ui";
 
 export function AccountCard() {
-  const { account, authenticate, signOut, authError, authenticating, preparing, participation, service } = useProvider();
+  const { account, authenticate, signOut, authError, authenticating, preparing, participation } = useProvider();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +33,6 @@ export function AccountCard() {
     </> : <>
       <h2 className="font-semibold">{mode === "signup" ? "Create your provider account" : "Sign in to GreenTokens"}</h2>
       <p className="mt-1 text-sm text-slate-600">{mode === "signup" ? "Choose a username and password. No invitation needed." : "Use your provider account on each computer you want to connect."}</p>
-      {service.mode === "mock" && <p className="mt-1 text-sm text-amber-800">Demo only: use made-up details. No account is created.</p>}
       <form noValidate onSubmit={(e) => void submit(e)} className="mt-4 space-y-3">
         <div><label htmlFor="provider-username" className="block text-sm font-medium">Username</label>
           <input id="provider-username" maxLength={32} autoComplete="username" autoCapitalize="none" spellCheck={false}

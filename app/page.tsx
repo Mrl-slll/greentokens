@@ -37,7 +37,7 @@ export default function Home() {
         <Link className={button} href="/jobs/new">Test connection</Link>
         <Link className={button} href="/settings">Settings</Link>
       </div>
-      <p className="text-sm text-neutral-600">For real jobs, choose Live in Settings and use the same identity you submitted with. Keep the local backend running.</p>
+      <p className="text-sm text-neutral-600">Use the same development identity you submitted with, selected in the top bar. Keep the local backend running to view jobs and download artifacts.</p>
     </section>
 
     <footer className="border-t pt-4 text-sm text-neutral-600">
