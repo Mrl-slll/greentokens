@@ -7,7 +7,7 @@ import { CPU_ONLY, ApiError } from "@/lib/types";
 import { newIdempotencyKey, parseInline, parseUpload } from "@/lib/validation";
 
 export default function NewJob() {
-  const { client, user, mode } = useApp(), router = useRouter();
+  const { client, user } = useApp(), router = useRouter();
   const [text, setText] = useState("1, 2, 3, 4"), [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const pending = useRef<{ content: string; key: string; artifactId?: string } | null>(null);
@@ -49,7 +49,7 @@ export default function NewJob() {
   };
   return (
     <div className="space-y-6"><h1 className="text-2xl font-semibold">Test your connection</h1>
-      <p className="text-sm text-neutral-600">Template <code>sum_numbers_v1</code> · CPU only: 1 core, 0.125 GB RAM, 0 GPUs, trusted_cpu · {mode === "mock" ? "MOCK mode" : "live mode"}</p>
+      <p className="text-sm text-neutral-600">Template <code>sum_numbers_v1</code> · CPU only: 1 core, 0.125 GB RAM, 0 GPUs, trusted_cpu · live backend</p>
       {user === "admin" && <p>Admin is for diagnostics. Select alice or bob to submit a job.</p>}
       {err && <p role="alert" id="err" className="rounded border border-red-300 bg-red-50 p-3 text-red-800">{err}</p>}
       <form onSubmit={inline} className="space-y-3 rounded border bg-white p-4">

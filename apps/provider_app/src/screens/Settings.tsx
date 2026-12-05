@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { useProvider } from "../hooks/useProvider";
-import { Button, Card, DemoBadge, Toggle } from "../components/ui";
-import type { MockProviderService } from "../services/mockProviderService";
+import { Button, Card, Toggle } from "../components/ui";
 
 const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
 
 export function SettingsScreen({ onOpenLimits }: { onOpenLimits(): void }) {
-  const { account, preferences, savePreferences, reset, hardware, service, repairSetup, preparing, setupDone, setupNote, participation, authenticating } = useProvider();
-  const mock = service.mode === "mock" ? (service as MockProviderService) : null;
-  const [, rerender] = useState(0);
+  const { account, preferences, savePreferences, reset, hardware, repairSetup, preparing, setupDone, setupNote, participation, authenticating } = useProvider();
   const hostname = hardware?.status === "ok" ? hardware.hardware.hostname : "";
   const [name, setName] = useState(preferences.deviceName || hostname);
   const [nameSaved, setNameSaved] = useState(false);
@@ -25,12 +22,12 @@ export function SettingsScreen({ onOpenLimits }: { onOpenLimits(): void }) {
         <h1 className="text-2xl font-semibold">Settings</h1>
       </header>
 
-      <Card title="Account" badge={mock ? <DemoBadge /> : undefined}>
+      <Card title="Account">
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
           <dt className="text-slate-500">Status</dt><dd>{account ? account.displayName : "Sign in or create an account on Home."}</dd>
           <dt className="text-slate-500">Device ID</dt><dd className="font-mono">{account?.deviceId ?? "–"}</dd>
         </dl>
-        <p className="mt-3 text-sm text-slate-500">{mock ? "This preview simulates accounts." : "Sign out on Home. Your password and session are not saved on this computer."}</p>
+        <p className="mt-3 text-sm text-slate-500">Sign out on Home. Remembered sessions use the operating system secure store.</p>
       </Card>
 
       <Card title="This computer">
@@ -49,7 +46,7 @@ export function SettingsScreen({ onOpenLimits }: { onOpenLimits(): void }) {
           <Toggle id="autostart" label={isMac ? "Open when I log in to my Mac" : "Open when I sign in to Windows"} checked={false} disabled onChange={() => undefined}
             description="Off. Coming in a later version. GreenTokens never starts sharing on its own." />
           <Toggle id="notifications" label="Notifications" checked={preferences.notifications}
-            description="Saved on this computer. The demo doesn't send notifications yet."
+            description="Saved on this computer. Notifications aren't sent yet."
             onChange={(notifications) => void savePreferences({ ...preferences, notifications })} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><p className="font-medium">Resource limits</p><p className="text-sm text-slate-500">Choose Light, Balanced or Maximum on the Home screen.</p></div>
@@ -60,7 +57,7 @@ export function SettingsScreen({ onOpenLimits }: { onOpenLimits(): void }) {
 
       <Card title="About">
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-          <dt className="text-slate-500">Version</dt><dd>{__APP_VERSION__} ({mock ? "demo" : "preview"})</dd>
+          <dt className="text-slate-500">Version</dt><dd>{__APP_VERSION__} (preview)</dd>
         </dl>
         <h3 className="mt-4 font-medium">Uninstalling</h3>
         {isMac ? (
@@ -97,13 +94,6 @@ export function SettingsScreen({ onOpenLimits }: { onOpenLimits(): void }) {
             </div>
           )}
       </Card>
-
-      {mock && (
-        <details className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm">
-          <summary className="cursor-pointer font-medium">Demo options (for testing)</summary>
-          <label className="mt-3 flex items-center gap-2"><input type="checkbox" className="accent-emerald-700" checked={mock.options.disconnected} onChange={(e) => { mock.options.disconnected = e.target.checked; rerender((n) => n + 1); }} /> Simulate GreenTokens being unreachable</label>
-        </details>
-      )}
     </div>
   );
 }

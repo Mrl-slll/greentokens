@@ -23,7 +23,7 @@ $env:PYTHONPATH = "$PWD\sdk"
 
 On macOS/Linux, use `PYTHONPATH="$PWD/sdk" python -m greentokens ...`. The client uses only the Python standard library. Planned installation after packaging approval is `python -m pip install ./sdk`, exposing the `greentokens` command.
 
-`init` creates a new directory and refuses to overwrite an existing one. It writes a nonsecret idempotency key, a TOML configuration, and a five-sample JSON dataset. Paths are relative to the pipeline file. `explain` reads the configuration but sends no data.
+`init` creates a new directory and refuses to overwrite an existing one. The generated `my-training/` directory is ignored by Git; keep local datasets and run configuration there. It writes a nonsecret idempotency key, a TOML configuration, and a five-sample JSON dataset. Paths are relative to the pipeline file. `explain` reads the configuration but sends no data.
 
 ## Follow the job
 
@@ -38,7 +38,7 @@ Replace `JOB_ID` with the returned ID:
 
 The sample produces slope `2`, intercept `1`, and training mean-squared error `0`. Predict with `y = slope * x + intercept`. This metric measures the training set, not held-out accuracy. The downloaded file includes job/attempt IDs and model parameters under `result`. Downloads refuse to overwrite existing files.
 
-The CLI prints a dashboard URL. Select **Settings > Live** and the same identity (`alice` by default) before viewing it. The Jobs page also accepts a pasted job ID. Browser-local recent history does not automatically include CLI submissions.
+The CLI prints a dashboard URL. The dashboard uses the live backend; select the same development identity (`alice` by default) in the top bar before viewing it. The Jobs page also accepts a pasted job ID. Browser-local recent history does not automatically include CLI submissions.
 
 For cancellation: `python -m greentokens cancel JOB_ID`. A request is not confirmation; check status. Logs are collected after execution finishes. A timed-out wait does not cancel the job.
 

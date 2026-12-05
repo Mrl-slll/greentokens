@@ -127,7 +127,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open `http://127.0.0.1:3000`. In **Settings**, choose **Live** to see real jobs.
+Open `http://127.0.0.1:3000`. The dashboard uses the live backend. Select the development identity that owns the job in the top bar.
 
 ## 6. MacBook Air M4: get ready for the training stage
 
@@ -139,7 +139,7 @@ Install once with [Homebrew](https://brew.sh):
 brew install python@3.12 node@24
 ```
 
-Run the web app (it works in **Mock** mode without a backend):
+Run the web app (job operations require the live backend):
 
 ```bash
 npm ci

@@ -1,5 +1,5 @@
 import type { DevUser } from "./types";
-const MAX = 20, key = (u: DevUser) => `gt.recent.${u}`;
+const MAX = 20, key = (u: DevUser) => `gt.recent.live.${u}`;
 type Store = Pick<Storage, "getItem" | "setItem">;
 export function loadRecent(u: DevUser, s: Store): string[] {
   try { const v = JSON.parse(s.getItem(key(u)) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, MAX) : []; } catch { return []; }

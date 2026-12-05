@@ -22,7 +22,9 @@
 
 `trocr-training-contract.md` describes a proposed backend contract; it does not prove a runnable TrOCR template. `sdk-packaging-proposal.md` describes packaging work, not a published SDK.
 
-The following are scoped records of earlier stages, not the current system specification: `core-setup-history.md`, `frontend-team-checklist-history.md`, `applications-handoff.md`, `milestone-checklist.md`, `milestones-2-3-plan.md`, `validation-milestones-2-3.md`, `developer-mvp-validation.md`, `frontend-integration-validation.md`, and `provider-architecture-review-2026-11-16.md`. Their test counts, plans and feature exclusions belong to their recorded time/scope. They remain available to preserve evidence.
+The following are scoped records of earlier stages, not the current system specification: `core-setup-history.md`, `frontend-team-checklist-history.md`, `milestone-checklist.md`, `milestones-2-3-plan.md`, `validation-milestones-2-3.md`, `developer-mvp-validation.md`, `frontend-integration-validation.md`, and `provider-architecture-review-2026-11-16.md`. Their test counts, plans and feature exclusions belong to their recorded time/scope. They remain available to preserve evidence.
+
+The [provider integration requirements from 14 November 2026](provider-integration-history-2026-11-14.md) are also archived. They predate the live provider worker and login implementation; use the provider and backend component guides for current behavior.
 
 For the completed four-PC run, use the [experiment guide](../experiments/four_pc_cpu/README.md) and its measured report. Do not confuse the earlier per-step-gradient plan with the final periodic-weight-change algorithm.
 

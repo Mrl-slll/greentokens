@@ -36,7 +36,6 @@ export function createLiveProviderService(bridge: Bridge = tauriBridge, now = ()
   }
 
   return {
-    mode: "live",
     signIn: (credentials) => auth.authenticate("login", credentials),
     signUp: (credentials) => auth.authenticate("signup", credentials),
     restore: () => auth.restore(),

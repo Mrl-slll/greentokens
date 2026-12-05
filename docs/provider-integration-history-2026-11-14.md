@@ -1,5 +1,7 @@
 # Provider app ↔ GreenTokens Core: integration requirements
 
+> Archived specification from 14 November 2026. Its missing-feature claims and proposed architecture describe that stage, not the current implementation. For current behavior, see the [provider app guide](../apps/provider_app/README.md) and [backend guide](../core/README.md). Source paths below are relative to `apps/provider_app/` unless explicitly rooted.
+
 Audience: GreenTokens core team. The provider app is built and installable; everything below is what it needs from Core to stop being a demo. Checked against the repository on 14 November 2026.
 
 ## What exists today

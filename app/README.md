@@ -12,13 +12,13 @@ React expresses UI as components; TypeScript defines the client-side contracts; 
 | --- | --- |
 | `layout.tsx`, `globals.css` | Shared page structure and styling |
 | `page.tsx` | Entry/home page |
-| `jobs/`, `pipelines/`, `settings/` | Job submission/status, pipeline explanation, mock/live and development identity selection |
+| `jobs/`, `pipelines/`, `settings/` | Job submission/status, pipeline explanation, development identity selection |
 | `train/` | Training UI; consult the TrOCR contract before assuming it calls a supported backend template |
 | `docs/` | Repository Markdown rendered as documentation |
 | `demo/`, `api/demo/predict/route.ts` | Local saved BERT checkpoint inference demo |
 | `api/core/[...path]/route.ts` | Fixed upstream API proxy |
 | `../components/AppProvider.tsx` | React context containing selected client, identity and mode |
-| `../lib/client.ts`, `mockClient.ts`, `types.ts` | Shared client interface, live HTTP adapter, simulator and types |
+| `../lib/client.ts`, `types.ts` | Shared client interface, live HTTP adapter and types |
 | `../lib/proxyPolicy.ts` | Allowed paths/methods, body limits, fixed upstream |
 | `../lib/recent.ts` | Browser-local job history |
 | `../lib/guides.ts` | Allowlisted Markdown files and link rewriting |
@@ -34,11 +34,13 @@ This is a **same-origin backend proxy**: browser requests stay on the website or
 
 The proxy reaches the API on the machine hosting Next.js. It is not a remote-provider connection mechanism. Do not expose this development website as a public authenticated customer service: its identity selector is a local stub, and it is not the provider login system.
 
-## Mock mode versus live mode
+## Live backend and job artifacts
 
-`AppProvider` defaults to mock mode and restores browser preferences after mount. The shared client interface lets UI components work with either a simulator or live HTTP adapter. This is an **adapter pattern**: same interface, different implementation.
+`AppProvider` always uses the live API and restores the selected development identity after mount. Start the backend before submitting jobs or retrieving results. There is no simulated job mode.
 
-Mock results prove UI behavior only. Live mode needs the backend and matching development identity. Recent job IDs are stored in this browser; they are not a server-side job-list query and will not automatically include all notebook/CLI submissions.
+Job details offer downloads for input, output, log, and model artifacts, including artifacts uploaded by the provider desktop worker. Downloads use the existing organization-scoped artifact endpoint through the same-origin proxy. Binary checkpoints stay binary and use a `.bin` filename; logs use `.txt`, and input/output use `.json`. Expired or unauthorized artifacts show an error instead of downloading an error payload. Provider training results are shown as JSON when they do not match the sum or linear-regression formats.
+
+Recent job IDs are browser-local, not a server-side history query. Live IDs use a new storage key so old simulated jobs cannot appear as real jobs. Previous mixed history is not migrated; paste an existing real job ID on the Jobs page to open it again. Notebook/CLI submissions are not automatically listed.
 
 ## Documentation and demo boundaries
 

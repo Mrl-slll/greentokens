@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { parseInline, parseUpload, validateValues } from "@/lib/validation";
 import { asDevUser, match } from "@/lib/proxyPolicy";
 import { utc } from "@/lib/client";
-import { createMockClient } from "@/lib/mockClient";
-import { ApiError, CPU_ONLY } from "@/lib/types";
 
 const U = "0b0c0d0e-1111-2222-3333-444455556666";
 describe("validation", () => {
@@ -46,17 +44,6 @@ describe("adapter helpers", () => {
     expect(utc(null)).toBeNull();
   });
 });
-describe("mock client (MOCK, not live)", () => {
-  const body = { template_id: "sum_numbers_v1" as const, requirements: CPU_ONLY, parameters: { values: [1, 2, 3, 4] }, idempotency_key: "k1" };
-  it("sums to 10, replays same key, 409 on changed body, isolates identities", async () => {
-    const c = createMockClient();
-    const a = await c.submitJob("alice", body);
-    expect((await c.submitJob("alice", body)).job_id).toBe(a.job_id);
-    await expect(c.submitJob("alice", { ...body, parameters: { values: [9] } })).rejects.toMatchObject({ status: 409 });
-    expect((await c.getResult("alice", a.job_id)).result).toBe(10);
-    await expect(c.getJob("bob", a.job_id)).rejects.toBeInstanceOf(ApiError);
-  });
-});
 import { addRecent, loadRecent } from "@/lib/recent";
 describe("recent ids", () => {
   const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
@@ -65,6 +52,6 @@ describe("recent ids", () => {
     expect(loadRecent("alice", s)).toEqual(["a", "b"]); expect(loadRecent("bob", s)).toEqual([]);
     for (let i = 0; i < 30; i++) addRecent("bob", `j${i}`, s);
     expect(loadRecent("bob", s)).toHaveLength(20);
-    s.setItem("gt.recent.admin", "{not json"); expect(loadRecent("admin", s)).toEqual([]);
+    s.setItem("gt.recent.live.admin", "{not json"); expect(loadRecent("admin", s)).toEqual([]);
   });
 });

@@ -29,7 +29,7 @@ This is the authoritative overview of the **current checkout**, reviewed against
 
 | Capability | Current implementation and limits |
 | --- | --- |
-| Customer web UI | Root Next.js app with mock mode and local live API mode; not a public customer login portal. |
+| Customer web UI | Root Next.js app connected to the live local API; not a public customer login portal. |
 | Local Python SDK/CLI | Standard-library client using local development identities; CLI examples cover sum and linear regression. Not published to PyPI. |
 | Ray jobs | `sum_numbers_v1`, `linear_regression_v1`, and development `bert_tiny_ddp_v1`. |
 | Remote provider accounts | Signup/login/logout, salted password hashes, device-bound 24-hour sessions. No password recovery or persistent keychain login. |
@@ -195,7 +195,7 @@ Version authorities: [backend requirements](requirements-core.txt), [Ray require
 
 | Path | Responsibility | Guide |
 | --- | --- | --- |
-| `app/`, `components/`, `lib/` | Customer UI, API proxy, mock/live clients and inference demo | [Web app](app/README.md) |
+| `app/`, `components/`, `lib/` | Customer UI, API proxy, live client and inference demo | [Web app](app/README.md) |
 | `core/api/`, `core/config.py` | API, request policy, authentication | [Backend](core/README.md) |
 | `core/database/` | Tables, database sessions and migrations | [Database](core/database/README.md) |
 | `core/artifacts/` | Object-storage writes, expiry and integrity | [Storage](core/artifacts/README.md) |
@@ -316,7 +316,7 @@ In a second terminal:
 npm.cmd run dev
 ```
 
-Open `http://127.0.0.1:3000`; select **Settings → Live** for real jobs. Check `http://127.0.0.1:8000/health` separately. That route checks API/database access, not all workers, storage operations or public connectivity.
+Open `http://127.0.0.1:3000`; the dashboard uses the live backend. Select the development identity that owns the job in the top bar. Check `http://127.0.0.1:8000/health` separately. That route checks API/database access, not all workers, storage operations or public connectivity.
 
 ### First real job
 
@@ -356,7 +356,7 @@ npm.cmd run typecheck
 | Website works, provider cannot connect | UI port 3000 is not API port 8000; verify API, public tunnel and installed origin independently. |
 | Reinstall does not fix connectivity | Compare release/build origin, version and checksum; the download may be unchanged. |
 | Public health succeeds, login fails | Check embedded URL, CSP, auth route, expired session and actual installed version. |
-| Dashboard works without backend | Mock mode simulates jobs. |
+| Dashboard loads without backend | Job submission and artifact downloads require the live backend. |
 | No eligible worker | Check recent heartbeat, worker kind, pause state and required capabilities. |
 | GPU detected but unusable | PyTorch must report usable CUDA; a device name is insufficient. |
 | Startup fails at Ray | Inspect sanitized errors and available memory; API startup is currently coupled to Ray. |

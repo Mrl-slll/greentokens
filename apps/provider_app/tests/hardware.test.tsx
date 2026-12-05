@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { compatibility, normalizeHardware } from "../src/services/hardware";
-import { createMockProviderService } from "../src/services/mockProviderService";
+import { createMockProviderService } from "./mockProviderService";
 
 const GIB = 1024 ** 3;
 

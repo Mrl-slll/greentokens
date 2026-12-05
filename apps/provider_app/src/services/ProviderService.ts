@@ -11,10 +11,9 @@ export interface StartContext {
 
 /**
  * Everything the UI needs from GreenTokens. The live version drives the bundled worker, which connects
- * OUTWARD to the GreenTokens server and asks for approved work; the mock is a clearly labelled demo.
+ * OUTWARD to the GreenTokens server and asks for approved work.
  */
 export interface ProviderService {
-  readonly mode: "mock" | "live";
   signIn(credentials: Credentials): Promise<Account>;
   signUp(credentials: Credentials): Promise<Account>;
   signOut(): Promise<void>;
